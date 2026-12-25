@@ -957,6 +957,14 @@ It persists each result as JSON in the following structure: `s3://<bucket>/<pref
 
 The S3 integration supports `WebIdentidy`, `PodIdentity` and `Credentials` as authentication mechanisms.
 
+#### IAM permissions on AWS
+
+Grant `s3:PutObject` on the object ARN for the configured bucket and prefix, for example `arn:aws:s3:::my-bucket/policy-reporter/*` for the default prefix.
+Policy Reporter writes directly to this location, so this operation does not need bucket listing permissions.
+If your bucket uses SSE-KMS, also authorize the uploader to use the encryption key.
+
+[Amazon S3 actions and resource types](https://docs.aws.amazon.com/service-authorization/latest/reference/list_s3.html) · [S3 encryption with AWS KMS](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html)
+
 #### Options
 
 | Option                 | Description                               | Default           |
@@ -1024,6 +1032,14 @@ Supports Kinesis compatible Services.
 
 The AWS integration supports `WebIdentidy`, `PodIdentity` and `Credentials` as authentication mechanisms.
 
+#### IAM permissions on AWS
+
+Grant `kinesis:PutRecord` on the configured stream ARN, for example `arn:aws:kinesis:eu-central-1:123456789012:stream/policy-reporter`.
+The integration sends each result to the existing stream through this operation.
+If you use a customer-managed KMS key to encrypt the stream, check the key policy for producer permissions.
+
+[Amazon Kinesis Data Streams actions and resource types](https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonkinesisdatastreams.html) · [Kinesis server-side encryption](https://docs.aws.amazon.com/streams/latest/dev/what-is-sse.html)
+
 #### Options
 
 | Option                 | Description                               | Default           |
@@ -1085,6 +1101,20 @@ Supports AWS SecurityHub. Unlike the other integrations its possible to sync the
 #### Authentication
 
 AWS SecurityHub supports `WebIdentidy`, `PodIdentity` and `Credentials` as authentication mechanisms.
+
+#### IAM permissions on AWS
+
+Grant the following actions to the identity used by the Security Hub target.
+
+| Action | Used for |
+| --- | --- |
+| `securityhub:GetFindings` | Look up existing findings before submission and during synchronization. |
+| `securityhub:BatchImportFindings` | Submit new findings. |
+| `securityhub:BatchUpdateFindings` | Update the workflow status of existing findings, including resolving findings during synchronization. |
+
+The target reads and updates existing findings when sending results even if `synchronize` is disabled. The setting governs startup and cleanup synchronization.
+
+[AWS Security Hub actions and resource types](https://docs.aws.amazon.com/service-authorization/latest/reference/list_securityhub.html)
 
 #### Options
 
